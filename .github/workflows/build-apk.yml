@@ -20,6 +20,12 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # The action's default packages list ("tools platform-tools") is
+          # stale — the "tools" package no longer exists in sdkmanager and
+          # fails the step. platform-tools alone is enough; the next step
+          # installs platform + build-tools 34.
+          packages: platform-tools
 
       - name: Install Android platform + build-tools 34
         run: |
