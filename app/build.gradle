@@ -10,7 +10,7 @@ android {
         applicationId 'live.hifjur.chat'
         minSdk 21
         targetSdk 34
-        versionCode 1
+        versionCode 2
         versionName '1.0'
     }
 
@@ -22,6 +22,11 @@ android {
             storePassword project.findProperty('storePassword') ?: ''
             keyAlias project.findProperty('keyAlias') ?: 'hifjur-live-chat'
             keyPassword project.findProperty('keyPassword') ?: ''
+            // Sign with v1+v2+v3 so the APK installs on every Android
+            // version (v1 for old, v2/v3 for new).
+            v1SigningEnabled true
+            v2SigningEnabled true
+            v3SigningEnabled true
         }
     }
 
