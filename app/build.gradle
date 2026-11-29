@@ -1,0 +1,39 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'live.hifjur.chat'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'live.hifjur.chat'
+        minSdk 21
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    signingConfigs {
+        release {
+            // storeFile can be overridden with -PstoreFile=... (GitHub Actions
+            // decodes the keystore from a secret). Default is the local path.
+            storeFile file(project.findProperty('storeFile') ?: '../keystore/hifjur-live-chat-release.keystore')
+            storePassword project.findProperty('storePassword') ?: ''
+            keyAlias project.findProperty('keyAlias') ?: 'hifjur-live-chat'
+            keyPassword project.findProperty('keyPassword') ?: ''
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
