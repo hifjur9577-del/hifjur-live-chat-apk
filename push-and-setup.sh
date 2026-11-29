@@ -7,6 +7,7 @@
 # Usage: ./push-and-setup.sh [repo-name]   (default: hifjur-live-chat-apk)
 set -euo pipefail
 REPO="${1:-hifjur-live-chat-apk}"
+FULL_REPO="$(gh api user --jq .login)/$REPO"
 BASE=~/workspace/hifjur-live-chat/apk-build
 DIR=~/workspace/hifjur-live-chat/github-apk
 
@@ -27,20 +28,20 @@ git remote add origin "https://github.com/$(gh api user --jq .login)/$REPO.git"
 git push -u origin main
 
 echo "Setting signing secrets (values are NOT printed) ..."
-base64 -w0 "$BASE/keystore/hifjur-live-chat-release.keystore" | gh secret set KEYSTORE_BASE64 --repo "$REPO"
-grep '^storePassword=' "$BASE/keystore/README-KEEP-SAFE.txt" | cut -d= -f2- | gh secret set KEYSTORE_PASSWORD --repo "$REPO"
-grep '^keyAlias=' "$BASE/keystore/README-KEEP-SAFE.txt" | cut -d= -f2- | gh secret set KEY_ALIAS --repo "$REPO"
-grep '^keyPassword=' "$BASE/keystore/README-KEEP-SAFE.txt" | cut -d= -f2- | gh secret set KEY_PASSWORD --repo "$REPO"
+base64 -w0 "$BASE/keystore/hifjur-live-chat-release.keystore" | gh secret set KEYSTORE_BASE64 --repo "$FULL_REPO"
+grep '^storePassword=' "$BASE/keystore/README-KEEP-SAFE.txt" | cut -d= -f2- | gh secret set KEYSTORE_PASSWORD --repo "$FULL_REPO"
+grep '^keyAlias=' "$BASE/keystore/README-KEEP-SAFE.txt" | cut -d= -f2- | gh secret set KEY_ALIAS --repo "$FULL_REPO"
+grep '^keyPassword=' "$BASE/keystore/README-KEEP-SAFE.txt" | cut -d= -f2- | gh secret set KEY_PASSWORD --repo "$FULL_REPO"
 
 echo "Triggering workflow ..."
-gh workflow run build-apk.yml --repo "$REPO"
-RUN_ID=$(gh run list --repo "$REPO" --workflow build-apk.yml --limit 1 --json databaseId --jq '.[0].databaseId')
+gh workflow run build-apk.yml --repo "$FULL_REPO"
+RUN_ID=$(gh run list --repo "$FULL_REPO" --workflow build-apk.yml --limit 1 --json databaseId --jq '.[0].databaseId')
 echo "Waiting for run $RUN_ID ..."
-gh run watch "$RUN_ID" --repo "$REPO" --exit-status
+gh run watch "$RUN_ID" --repo "$FULL_REPO" --exit-status
 
 echo "Downloading APK artifact ..."
 rm -rf "$BASE/github-artifact" && mkdir -p "$BASE/github-artifact"
-gh run download "$RUN_ID" --repo "$REPO" --name Hifjur-Live-Chat-v1.0-github.apk --dir "$BASE/github-artifact"
+gh run download "$RUN_ID" --repo "$FULL_REPO" --name Hifjur-Live-Chat-v1.0-github.apk --dir "$BASE/github-artifact"
 APK="$BASE/github-artifact/app-release.apk"
 mv -f "$APK" "$BASE/Hifjur-Live-Chat-v1.0-github.apk"
 APK="$BASE/Hifjur-Live-Chat-v1.0-github.apk"
