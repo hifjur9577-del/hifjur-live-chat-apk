@@ -23,10 +23,11 @@ android {
             keyAlias project.findProperty('keyAlias') ?: 'hifjur-live-chat'
             keyPassword project.findProperty('keyPassword') ?: ''
             // Sign with v1+v2+v3 so the APK installs on every Android
-            // version (v1 for old, v2/v3 for new).
-            v1SigningEnabled true
-            v2SigningEnabled true
-            v3SigningEnabled true
+            // version (v1 for old, v2/v3 for new). AGP 8.x names these
+            // enableV1/V2/V3Signing (v3SigningEnabled does not exist).
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
         }
     }
 
